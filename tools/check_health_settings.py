@@ -1,6 +1,7 @@
 """Check maintained health commands with real Brigadier and stubbed Minecraft APIs."""
 from pathlib import Path
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -192,4 +193,4 @@ for module in MODULES:
         path = Path(directory) / "HealthSettingsCheck.java"
         path.write_text(source, encoding="utf-8")
         subprocess.run(["javac", "-cp", str(brigadier), "-d", directory, str(path)], check=True)
-        subprocess.run(["java", "-cp", directory+";"+str(brigadier), "HealthSettingsCheck"], check=True)
+        subprocess.run(["java", "-cp", directory+os.pathsep+str(brigadier), "HealthSettingsCheck"], check=True)
