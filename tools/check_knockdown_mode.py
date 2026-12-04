@@ -5,6 +5,7 @@ PlayerDamageModel.handlePostDamage are compiled against small Minecraft stubs, r
 """
 from pathlib import Path
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -319,7 +320,7 @@ def source_assertions(module):
 def main():
     brigadier = jar("com.mojang/brigadier", "brigadier-*.jar")
     gson = jar("com.google.code.gson/gson/2.10.1", "gson-2.10.1.jar")
-    classpath = str(brigadier) + ";" + str(gson)
+    classpath = str(brigadier) + os.pathsep + str(gson)
     for module in MODULES:
         source_assertions(module)
         base = ROOT / module / "src/main/java/ichttt/mods/firstaid"
@@ -346,7 +347,7 @@ def main():
             path = Path(directory) / "KnockdownModeCheck.java"
             path.write_text(source, encoding="utf-8")
             subprocess.run(["javac", "-encoding", "UTF-8", "-nowarn", "-cp", classpath, "-d", directory, str(path)], check=True)
-            subprocess.run(["java", "-cp", directory + ";" + classpath, "KnockdownModeCheck"], check=True)
+            subprocess.run(["java", "-cp", directory + os.pathsep + classpath, "KnockdownModeCheck"], check=True)
 
 
 if __name__ == "__main__":

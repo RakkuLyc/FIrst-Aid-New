@@ -32,6 +32,7 @@ commands, configuration or network messages, describe the new state here (no his
 | --- | --- | --- |
 | 2026-12-04 | Clone, `CLAUDE.md` with the adapted working rules, this file, `gh` default repository set to the fork. No code changed. | Start of the fork's own work. |
 | 2026-12-04 | `tools/check_health_settings.py`: classpath joined with `os.pathsep` instead of `";"` (commit `3b12b34`). | The script failed on Linux; it is the test of the health command. |
+| 2026-12-04 | `tools/check_knockdown_mode.py`: classpath joined with `os.pathsep` instead of `";"` (lines 322 and 349). | The script failed on Linux; it is the test of the knockdown mode. |
 | 2026-12-04 | `/firstaid health` maximum 12 → 20 in `neoforge1.21.1`; help text `<2-12>` → `<2-20>` in `en_us.json` and `zh_cn.json`; `tools/check_health_settings.py` now reads each module's own maximum from `MedicalSettingCommands` and checks that it is accepted and that maximum + 1 is refused (it used to hard-code 13 as invalid, which would fail for the new 20). | Rakku wants to set values like 20 on the head through the command. |
 
 ## Testing
@@ -66,8 +67,7 @@ commands, configuration or network messages, describe the new state here (no his
   screen with 20 points, and the value surviving a restart.
 
 ### Pending
-1. Port the `";"` classpaths of `check_knockdown_mode.py` (lines 322 and 349) to `os.pathsep`
-   (`check_health_settings.py` is done, `3b12b34`).
+1. Try `check_forge_medical_modes.py`: it needs the Brigadier jar from a `forge1.20.1` Gradle build (Java 17).
 2. Decide whether to port the three runtime probes to Linux (`bash gradlew`, `os.kill`/process groups, no PowerShell;
    needs a graphical session).
 3. Test `bash ./gradlew runClient` in `neoforge1.21.1` and record where `firstaid-server.toml` ends up.
