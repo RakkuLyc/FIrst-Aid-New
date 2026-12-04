@@ -94,13 +94,14 @@ Player player=new Player(); player.model=new PlayerDamageModel(); server.players
 var injured=player.model.parts.get(0); Object treatment=injured.activeHealer;
 for(var part:EnumPlayerPart.VALUES) {
     String command="firstaid health "+part.getSerializedName();
+    check(dispatcher.execute(command+" HEALTH_MAX",admin)==1,"accepts the maximum of the command");
     int saved=FirstAidConfig.saved, syncs=player.syncs;
     check(dispatcher.execute(command,admin)==1,"query result");
     check(FirstAidConfig.saved==saved && player.syncs==syncs,"query must not change state");
     try {dispatcher.execute(command+" 8",denied);throw new AssertionError("permission bypass");}
     catch(com.mojang.brigadier.exceptions.CommandSyntaxException expected){}
     check(FirstAidConfig.saved==saved,"denied write must not persist");
-    for(String value:List.of("1","0","-1","13","2147483648","NaN","2.5")) {
+    for(String value:List.of("1","0","-1","HEALTH_MAX_PLUS_ONE","2147483648","NaN","2.5")) {
         try {dispatcher.execute(command+" "+value,admin);throw new AssertionError("accepted invalid "+value);}
         catch(com.mojang.brigadier.exceptions.CommandSyntaxException expected){}
     }
@@ -170,6 +171,7 @@ for module in MODULES:
                            "ForgeConfigSpec.IntValue" if module.startswith("forge") else "ModConfigSpec.IntValue")+" getPartMaxHealth("))
     fields = re.findall(r"case \w+ -> SERVER\.(\w+)", mapper)
     commands = (base / "common/MedicalSettingCommands.java").read_text(encoding="utf-8")
+    limit = int(re.search(r"integer\(2, ?(\d+)\)", commands)[1])
     commands = commands[commands.index("public final class MedicalSettingCommands"):].replace("public final class", "static final class", 1)
     extras = "".join("Value<Integer> "+f+"=new Value<>(4);" for f in fields)
     for field in re.findall(r"SERVER\.(\w+)", commands):
@@ -188,7 +190,7 @@ for module in MODULES:
         assert all(key in text for key in ("firstaid.command.health.query", "firstaid.command.health.set", "firstaid.tip.commands.health.label", "firstaid.tip.commands.health.detail",
                                           "firstaid.command.reset.done", "firstaid.command.reset.failed", "firstaid.command.reset.reload_failed",
                                           "firstaid.tip.commands.reset.label", "firstaid.tip.commands.reset.detail"))
-    source = "import java.util.*; import java.util.function.*; import java.util.concurrent.*; import com.mojang.brigadier.*; import com.mojang.brigadier.arguments.*; import com.mojang.brigadier.builder.*; public class HealthSettingsCheck {"+stubs+config_stub+commands+"public static void main(String[] args) throws Exception {"+TESTS.replace("MODULE",module)+"}}"
+    source = "import java.util.*; import java.util.function.*; import java.util.concurrent.*; import com.mojang.brigadier.*; import com.mojang.brigadier.arguments.*; import com.mojang.brigadier.builder.*; public class HealthSettingsCheck {"+stubs+config_stub+commands+"public static void main(String[] args) throws Exception {"+TESTS.replace("HEALTH_MAX_PLUS_ONE",str(limit+1)).replace("HEALTH_MAX",str(limit)).replace("MODULE",module)+"}}"
     with tempfile.TemporaryDirectory(prefix="firstaid-health-") as directory:
         path = Path(directory) / "HealthSettingsCheck.java"
         path.write_text(source, encoding="utf-8")

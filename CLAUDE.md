@@ -57,8 +57,9 @@ change meant for upstream: they are the author's files, and editing them makes e
   `neoforge26.2` and `neoforge26.3` have the foojay resolver in `settings.gradle` (it may download the JDK, not tested),
   the Fabric modules do not declare it.
 - Dev client / server of the module: `bash ./gradlew runClient` and `bash ./gradlew runServer` (`--nogui`) in
-  `neoforge1.21.1` (defined in `build.gradle`; not run on this machine yet). The task `runGameTestServer` exists in the
-  template, but there are no GameTests in the source.
+  `neoforge1.21.1` (defined in `build.gradle`; not run on this machine yet). The task `gameTestServer` is defined in
+  `build.gradle` (it crashes when no GameTest is registered, per its own comment), and there are no GameTests in the
+  source.
 - The `.github/workflows/build.yml` of each module is the upstream's CI template; the fork does not rely on it.
 
 ## Debug and verification tools
@@ -74,14 +75,15 @@ change meant for upstream: they are the author's files, and editing them makes e
   | `check_pain_blur.py` | blur transitions, post-effect wiring | PASS |
   | `check_suppression_parity.py` | Fabric vs NeoForge suppression draw calls | PASS |
   | `check_tinnitus.py` | tinnitus fade, cancellation, triggers | PASS |
-  | `check_health_settings.py` | `/firstaid` health commands | FAIL on Linux: `tools/check_health_settings.py:195` joins the classpath with `";"` (Windows) |
+  | `check_health_settings.py` | `/firstaid` health commands | FAIL on Linux in the baseline (`";"` classpath at line 195); fixed in `3b12b34`: PASS on the 7 modules |
   | `check_knockdown_mode.py` | knockdown always/chance/never and its notice | FAIL on Linux: `tools/check_knockdown_mode.py:322,349` join the classpath with `";"` |
   | `check_forge_medical_modes.py` | Forge medical modes | Blocked: "Brigadier not cached; build forge1.20.1 with its Gradle wrapper first" (needs Java 17, not tested here) |
 
-  The two failures are portability bugs of the scripts, not of the mod (confirmed from the error text and the lines
-  above; `os.pathsep` is the usual fix). Fixing them is outside the original task: ask Rakku first, and list them as
-  pending in `docs/FORK.md` until then. Until fixed, a change touching health commands or knockdown must be checked
-  some other way, and the report must say so.
+  The two failures were portability bugs of the scripts, not of the mod (confirmed from the error text and the lines
+  above). `check_health_settings.py` was fixed on 2026-12-04 (`os.pathsep`, commit `3b12b34`; it now also reads each
+  module's own maximum of `/firstaid health`, so it follows the fork's 20 in `neoforge1.21.1` and the 12 of the other
+  modules). `check_knockdown_mode.py` (lines 322 and 349) is still pending in `docs/FORK.md`: ask Rakku first; until
+  then a change touching knockdown must be checked some other way, and the report must say so.
 - **Runtime probes** (`tools/check_adrenaline_runtime.py`, `check_knockdown_runtime.py`, `check_tinnitus_runtime.py`
   with `AdrenalineRuntimeProbe.java`, `KnockdownRuntimeProbe.java`, `TinnitusRuntimeProbe.java`): launch real dev
   clients/servers, attach a Java agent to the running JVM (needs `java`, `javac`, `jar`) and drive the game: commands,
@@ -119,7 +121,7 @@ maintained). **The fork's target module is `neoforge1.21.1`** (NeoForge `21.1.21
 This is a compact first pass (Rakku's choice: deepen it module by module later). It lists only what was read in the
 code; behavior numbers not listed here are not yet specified.
 
-### Code layout (`neoforge1.21.1/src/main/java/ichttt/mods/firstaid`, 137 Java files)
+### Code layout (`neoforge1.21.1/src/main/java/ichttt/mods/firstaid`, 137 Java files under `src`, 133 of them under `ichttt/`)
 - `FirstAid` (`@Mod`, `MODID` `firstaid`; registers the SERVER, COMMON and CLIENT configs) and `FirstAidConfig`
   (`ModConfigSpec`; the values changed by commands are in `commandValues`, written under the server config).
 - `api/`: the public surface (`AbstractDamageablePart`, `AbstractPlayerDamageModel`, `AbstractPartHealer`,
@@ -174,11 +176,12 @@ code; behavior numbers not listed here are not yet specified.
 ### Commands, network and config
 - `/firstaid ...` (op 2; literals read in `FirstAidCommand`, `MedicalSettingCommands`, `KnockdownCommands`:
   `pain`, `adrenaline`, `medicineeffect`, `injurydebuff`, `naturalregen`, `randomdamage`, `knockdown`, `addiction`,
-  `crafting`, `durability`, `health`, `reset`, `commandtips`, among others), `/damagePart` (op 2, debug) and the
+  `crafting`, `durability`, `health` (2 to 20 points per part in the fork, 12 upstream), `reset`, `commandtips`, among
+  others), `/damagePart` (op 2, debug) and the
   client-side `/firstaid tinnitus` (`on`, `off`, `duration`; `TinnitusCommands`).
 - Network (`SimpleFirstAidChannel`, registrar version `"2"`): to server `MessageApplyHealingItem`,
   `MessageClientRequest`; to client `MessageSyncDamageModel`, `MessageSyncCommandSettings`, `MessageKnockdownNotice`
   (others exist in `common/network/`). The upstream says the 1.3.6 protocol is unchanged from 1.3.5 (Forge `7.1`); a
   change to the messages must be recorded in `docs/FORK.md`.
-- Configs: SERVER (`firstaid-server.toml`, synced settings and the ones the commands change), COMMON and CLIENT (HUD,
-  pain, sound options).
+- Configs: SERVER (`firstaid-server.toml`, synced settings and the ones the commands change), COMMON and CLIENT (`FirstAidConfig.Client`;
+  what each one holds was not read yet).

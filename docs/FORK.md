@@ -13,15 +13,26 @@ Own file of the fork (rule 6 of `CLAUDE.md`). The upstream's `README.md`, change
 
 ## Specification of what the fork changes (current)
 
-Nothing yet: the code of `main` is the upstream's 1.3.6. The description of the mod as read from the code is the
-Specification section of `CLAUDE.md`. When the fork changes behavior, numbers, items, commands, configuration or
-network messages, describe the new state here (no history) and the change under "History".
+The code of `main` is the upstream's 1.3.6 plus the changes below (`neoforge1.21.1` only). The description of the mod
+as read from the code is the Specification section of `CLAUDE.md`. When the fork changes behavior, numbers, items,
+commands, configuration or network messages, describe the new state here (no history) and the change under "History".
+
+- **Maximum of the health command**: `/firstaid health <part> <value>` accepts 2 to **20** health points (2 points = 1
+  heart; 20 = 10 hearts), the upstream accepts 2 to 12 (`MedicalSettingCommands`, `IntegerArgumentType.integer(2, 20)`).
+  The config entries `maxHealth<Part>` (`FirstAidConfig`, `defineInRange(..., 2, Integer.MAX_VALUE)`) already accepted
+  any value from 2, so editing `firstaid-server.toml` by hand was never limited to 12 (read from the code; not tested in
+  the game). The help text (`firstaid.tip.commands.health.detail`, `en_us.json` and `zh_cn.json`) says `<2-20>`.
+  Above 24 points (12 hearts) the health screen draws numbers instead of hearts (`HealthRenderUtils.drawAsString`,
+  unchanged). The upstream's `README.md` and `description.md` (line 343) still say 2–12: they are not edited (rule 6).
+  The other 6 modules keep 12.
 
 ## History
 
 | Date | Change | Why |
 | --- | --- | --- |
 | 2026-12-04 | Clone, `CLAUDE.md` with the adapted working rules, this file, `gh` default repository set to the fork. No code changed. | Start of the fork's own work. |
+| 2026-12-04 | `tools/check_health_settings.py`: classpath joined with `os.pathsep` instead of `";"` (commit `3b12b34`). | The script failed on Linux; it is the test of the health command. |
+| 2026-12-04 | `/firstaid health` maximum 12 → 20 in `neoforge1.21.1`; help text `<2-12>` → `<2-20>` in `en_us.json` and `zh_cn.json`; `tools/check_health_settings.py` now reads each module's own maximum from `MedicalSettingCommands` and checks that it is accepted and that maximum + 1 is refused (it used to hard-code 13 as invalid, which would fail for the new 20). | Rakku wants to set values like 20 on the head through the command. |
 
 ## Testing
 
@@ -43,9 +54,20 @@ network messages, describe the new state here (no history) and the change under 
   `cmd /c gradlew.bat`, `taskkill`, `powershell`; they do not run on Linux as they are). Also not run: `runClient` /
   `runServer` of `neoforge1.21.1`, and the build of the other 6 modules.
 
+### Results of the health maximum change (2026-12-04)
+- `check_health_settings.py`: PASS on the 7 modules (6 still at 12, `neoforge1.21.1` at 20). A copy of the script with the
+  values fixed at 20 (accepted) and 21 (refused) passes for `neoforge1.21.1`, and **fails** with the command back at 12
+  (negative control).
+- The other static checks (`check_absorption`, `check_adrenaline_limits`, `check_damage_healing`,
+  `check_suppression_parity`, `check_tinnitus`): output identical to the baseline; `check_pain_blur`: PASS.
+- Build `neoforge1.21.1`: BUILD SUCCESSFUL; the jar's `MedicalSettingCommands.class` has `bipush 20` and its
+  `en_us.json` says `<2-20>`.
+- **Not tested in the game** (rule 5 waits for Rakku): `/firstaid health head 20` on a world with the jar, the health
+  screen with 20 points, and the value surviving a restart.
+
 ### Pending
-1. Port the two `";"` classpaths to `os.pathsep` (small, own commit) so `check_health_settings` and
-   `check_knockdown_mode` can run on Linux.
+1. Port the `";"` classpaths of `check_knockdown_mode.py` (lines 322 and 349) to `os.pathsep`
+   (`check_health_settings.py` is done, `3b12b34`).
 2. Decide whether to port the three runtime probes to Linux (`bash gradlew`, `os.kill`/process groups, no PowerShell;
    needs a graphical session).
 3. Test `bash ./gradlew runClient` in `neoforge1.21.1` and record where `firstaid-server.toml` ends up.

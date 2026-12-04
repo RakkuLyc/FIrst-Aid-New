@@ -7,7 +7,7 @@
   "firstaid.command.health.query": "%s 的基础最大血量：%s 点（2 点 = 1 颗心）",
   "firstaid.command.health.set": "%s 的基础最大血量已设为 %s 点，已保存并同步，保留现有伤势。",
   "firstaid.tip.commands.health.label": "身体血量",
-  "firstaid.tip.commands.health.detail": "管理员身体血量配置\n查询：/firstaid health <部位>\n设置：/firstaid health <部位> <2-12>\n部位：head、body、left_arm、right_arm、left_leg、right_leg、left_foot、right_foot\n2 点 = 1 颗心，仍受血量缩放和上限影响\n点击填入：/firstaid health body 6",
+  "firstaid.tip.commands.health.detail": "管理员身体血量配置\n查询：/firstaid health <部位>\n设置：/firstaid health <部位> <2-20>\n部位：head、body、left_arm、right_arm、left_leg、right_leg、left_foot、right_foot\n2 点 = 1 颗心，仍受血量缩放和上限影响\n点击填入：/firstaid health body 6",
   "effect.firstaid.adrenaline_strength": "应激力量",
   "effect.firstaid.adrenaline_speed": "应激迅捷",
   "effect.firstaid.adrenaline_attack_speed": "应激攻速",

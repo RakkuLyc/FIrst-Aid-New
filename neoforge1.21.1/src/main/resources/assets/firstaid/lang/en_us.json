@@ -7,7 +7,7 @@
   "firstaid.command.health.query": "Base max health for %s: %s HP (2 HP = 1 heart)",
   "firstaid.command.health.set": "Base max health for %s set to %s HP. Saved and synced; injuries preserved.",
   "firstaid.tip.commands.health.label": "Body Health",
-  "firstaid.tip.commands.health.detail": "Admin body health configuration\nQuery: /firstaid health <part>\nSet: /firstaid health <part> <2-12>\nParts: head, body, left_arm, right_arm, left_leg, right_leg, left_foot, right_foot\n2 HP = 1 heart; scaling and caps still apply\nClick to fill: /firstaid health body 6",
+  "firstaid.tip.commands.health.detail": "Admin body health configuration\nQuery: /firstaid health <part>\nSet: /firstaid health <part> <2-20>\nParts: head, body, left_arm, right_arm, left_leg, right_leg, left_foot, right_foot\n2 HP = 1 heart; scaling and caps still apply\nClick to fill: /firstaid health body 6",
   "effect.firstaid.adrenaline_strength": "Adrenaline Strength",
   "effect.firstaid.adrenaline_speed": "Adrenaline Speed",
   "effect.firstaid.adrenaline_attack_speed": "Adrenaline Attack Speed",

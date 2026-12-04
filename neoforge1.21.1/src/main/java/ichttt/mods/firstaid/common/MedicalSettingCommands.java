@@ -29,7 +29,7 @@ public final class MedicalSettingCommands {
       for (EnumPlayerPart part : EnumPlayerPart.VALUES) {
          health.then(Commands.literal(part.getSerializedName())
             .executes(context -> queryHealth(context.getSource(), part))
-            .then(Commands.argument("value", IntegerArgumentType.integer(2, 12))
+            .then(Commands.argument("value", IntegerArgumentType.integer(2, 20))
                .executes(context -> setHealth(context.getSource(), part, IntegerArgumentType.getInteger(context, "value")))));
       }
       var gain = Commands.literal("gain");
