@@ -26,8 +26,11 @@ commands, configuration or network messages, describe the new state here (no his
   **20** points per part (the upstream: 12), with it false to 128. Absorption stays at 2 hearts (4 points) per part with
   `capMaxHealth` true (16 hearts with it false); unchanged. The first version of this change (`9b06078`) raised only the
   command, so the model still clamped to 12 (6 hearts) when `capMaxHealth` was true; fixed on 2026-12-05. The help text (`firstaid.tip.commands.health.detail`, `en_us.json` and `zh_cn.json`) says `<2-20>`.
-  Above 24 points (12 hearts) the health screen draws numbers instead of hearts (`HealthRenderUtils.drawAsString`,
-  unchanged). The upstream's `README.md` and `description.md` (line 343) still say 2–12: they are not edited (rule 6).
+  The health screen (`GuiHealthScreen`) draws numbers instead of hearts when a part has more than 8 hearts, i.e. above
+  **16 points** (`HealthRenderUtils.drawAsString` with `allowSecondLine` true: slots > 8; `CommonUtils.drawsHealthAsText`:
+  hearts > 8). The in-game HUD (`HUDHandler`, `allowSecondLine` false) switches at more than 12 hearts (24 points).
+  Both are unchanged from the upstream. Confirmed in the game on 2026-12-05: the head with 20 points shows `20.0/20`
+  on the screen. (An earlier version of this paragraph said 24 points for the screen: wrong, fixed 2026-12-05.) The upstream's `README.md` and `description.md` (line 343) still say 2–12: they are not edited (rule 6).
   The other 6 modules keep 12.
 
 ## History
