@@ -21,9 +21,11 @@ change meant for upstream: they are the author's files, and editing them makes e
      `gh repo set-default --view` ever shows `maoruiQa/...`, stop and fix it before any `gh pr` or `gh issue`.
    - Sync with upstream by `git fetch upstream` + `git merge upstream/main`; never rebase or force-push `main`.
    - `CLAUDE.md` and `docs/FORK.md` belong to the fork: keep them out of any change meant for upstream.
-   - The branch `fix/neoforge1.21.1-tickable-muffle` (commit `55463ec`, 2026-11-21, `SuppressionFeedbackController`,
-     muffled tickable sounds never stopped) exists only in the fork and is not merged into `main`; check its state
-     before touching `SuppressionFeedbackController`.
+   - **The fork is a personal modification of First Aid** (Rakku, 2026-12-04): diverging from upstream is accepted, and
+     fixes are not kept waiting for upstream to take them. The audio fix `fix/neoforge1.21.1-tickable-muffle` (commit
+     `55463ec`, `SuppressionFeedbackController`: muffled tickable sounds never stopped) is merged into `main`
+     (`a442f78`); upstream PR 17 with the same change is still open. If upstream merges it, `git merge upstream/main`
+     should absorb the same lines.
 4. **Iterative**: small, testable steps. At the end of each stage: a summary of what was done, what changed in the jar
    and the recommended next step.
 5. **Do not move on to the next feature before the user has tested and approved the current one** (in the game, with

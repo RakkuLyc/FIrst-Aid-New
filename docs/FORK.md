@@ -7,9 +7,11 @@ Own file of the fork (rule 6 of `CLAUDE.md`). The upstream's `README.md`, change
 - Fork: `RakkuLyc/FIrst-Aid-New` (`origin`); upstream: `maoruiQa/FIrst-Aid-New` (`upstream`).
 - Cloned 2026-12-04 to `~/Projetos/first-aid-new`. `main` = upstream `main` = `891748c` (First Aid 1.3.6, 2026-11-21).
 - Target module: `neoforge1.21.1` (NeoForge 21.1.219, Minecraft 1.21.1, Java 21).
-- Branches only in the fork: `fix/neoforge1.21.1-tickable-muffle` (1 commit, `55463ec`, 2026-11-21, by RakkuLyc:
-  "Fix muffled tickable sounds never stopping on NeoForge 1.21.1", 33 lines added and 5 removed in
-  `SuppressionFeedbackController.java`). Not merged into `main`; not tested on this machine.
+- The fork is a personal modification of First Aid; diverging from the upstream is accepted (Rakku, 2026-12-04).
+- Branch `fix/neoforge1.21.1-tickable-muffle` (1 commit, `55463ec`, 2026-11-21, by RakkuLyc: "Fix muffled tickable
+  sounds never stopping on NeoForge 1.21.1", 33 lines added and 5 removed in `SuppressionFeedbackController.java`) is
+  merged into `main` (merge commit `a442f78`, 2026-12-04). The same change is the open upstream PR 17
+  (`maoruiQa/FIrst-Aid-New`). Not tested in the game.
 
 ## Specification of what the fork changes (current)
 
@@ -32,6 +34,7 @@ commands, configuration or network messages, describe the new state here (no his
 | --- | --- | --- |
 | 2026-12-04 | Clone, `CLAUDE.md` with the adapted working rules, this file, `gh` default repository set to the fork. No code changed. | Start of the fork's own work. |
 | 2026-12-04 | `tools/check_health_settings.py`: classpath joined with `os.pathsep` instead of `";"` (commit `3b12b34`). | The script failed on Linux; it is the test of the health command. |
+| 2026-12-04 | Merged `fix/neoforge1.21.1-tickable-muffle` into `main` (`a442f78`): `SuppressionFeedbackController` now wraps tickable sounds in `MuffledTickableSoundInstance`, which forwards `tick()` and `isStopped()`. | Muffled looping sounds were never stopped by the sound engine. Same change as upstream PR 17 (open). |
 | 2026-12-04 | `tools/check_knockdown_mode.py`: classpath joined with `os.pathsep` instead of `";"` (lines 322 and 349). | The script failed on Linux; it is the test of the knockdown mode. |
 | 2026-12-04 | `/firstaid health` maximum 12 → 20 in `neoforge1.21.1`; help text `<2-12>` → `<2-20>` in `en_us.json` and `zh_cn.json`; `tools/check_health_settings.py` now reads each module's own maximum from `MedicalSettingCommands` and checks that it is accepted and that maximum + 1 is refused (it used to hard-code 13 as invalid, which would fail for the new 20). | Rakku wants to set values like 20 on the head through the command. |
 
@@ -63,6 +66,9 @@ commands, configuration or network messages, describe the new state here (no his
   `check_suppression_parity`, `check_tinnitus`): output identical to the baseline; `check_pain_blur`: PASS.
 - Build `neoforge1.21.1`: BUILD SUCCESSFUL; the jar's `MedicalSettingCommands.class` has `bipush 20` and its
   `en_us.json` says `<2-20>`.
+- After the merge of the audio fix: build OK, the jar has `SuppressionFeedbackController$MuffledTickableSoundInstance`
+  (`isStopped()`, `tick()`) and still `bipush 20` in `MedicalSettingCommands`; the 8 runnable static checks pass
+  (`check_suppression_parity` included) and the 5 whose output was saved in the baseline are identical to it.
 - **Not tested in the game** (rule 5 waits for Rakku): `/firstaid health head 20` on a world with the jar, the health
   screen with 20 points, and the value surviving a restart.
 
@@ -71,6 +77,7 @@ commands, configuration or network messages, describe the new state here (no his
 2. Decide whether to port the three runtime probes to Linux (`bash gradlew`, `os.kill`/process groups, no PowerShell;
    needs a graphical session).
 3. Test `bash ./gradlew runClient` in `neoforge1.21.1` and record where `firstaid-server.toml` ends up.
-4. Review and test the branch `fix/neoforge1.21.1-tickable-muffle` before deciding whether to merge it.
+4. Test the audio fix in the game (the looping sounds of the suppression/near-miss feedback must stop); it is merged
+   but was not tested in the game.
 5. Deepen the Specification of `CLAUDE.md` module part by part (damage distribution, debuffs, adrenaline, knockdown,
    network sync), after the weekly usage limit resets (2026-12-07 21:00).
