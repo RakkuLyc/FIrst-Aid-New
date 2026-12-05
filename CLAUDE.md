@@ -83,6 +83,7 @@ change meant for upstream: they are the author's files, and editing them makes e
   | `check_tinnitus.py` | tinnitus fade, cancellation, triggers | PASS |
   | `check_health_settings.py` | `/firstaid` health commands | FAIL on Linux in the baseline (`";"` classpath at line 195); fixed in `3b12b34`: PASS on the 7 modules |
   | `check_knockdown_mode.py` | knockdown always/chance/never and its notice | FAIL on Linux in the baseline (`";"` classpath at lines 322 and 349); fixed on 2026-12-04: PASS on the 7 modules |
+  | `check_hordes_compat.py` | `HordesCompat` (neoforge1.21.1 only; added 2026-12-05, not in the 2026-12-04 baseline) | PASS |
   | `check_forge_medical_modes.py` | Forge medical modes | Blocked: "Brigadier not cached; build forge1.20.1 with its Gradle wrapper first" (needs Java 17, not tested here) |
 
   The two failures were portability bugs of the scripts, not of the mod (confirmed from the error text and the lines
@@ -137,7 +138,7 @@ code; behavior numbers not listed here are not yet specified.
   `ichttt.mods.firstaid.api.*`, never on `common.*`.
 - `common/`: `damagesystem/` (`PlayerDamageModel`, `DamageablePart`, `PartHealer`, `debuff/`, `distribution/`),
   `items/` (`ItemMorphine`, `ItemPainkillers`, `ItemMorphineInjector`, `ItemAdrenalineInjector`), `network/`,
-  `registries/`, `potion/`, `compat/` (`parcool`, `playerrevive`), `FirstAidCommand`, `DebugDamageCommand`,
+  `registries/`, `potion/`, `compat/` (`parcool`, `playerrevive`, `hordes`), `FirstAidCommand`, `DebugDamageCommand`,
   `MedicalSettingCommands`, `KnockdownCommands`/`KnockdownRules`/`KnockdownNotices`, `EventHandler`.
 - `client/`: HUD and GUI (`HUDHandler`, `gui/GuiHealthScreen`, `FirstaidIngameGui`), pain visuals
   (`PainVisualEffectsController`, `PostChainUniforms`), sound controllers (heartbeat, tinnitus, healing), suppression

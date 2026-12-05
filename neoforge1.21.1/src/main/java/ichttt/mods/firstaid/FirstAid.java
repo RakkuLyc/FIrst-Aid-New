@@ -244,6 +244,7 @@ public class FirstAid {
         event.enqueueWork(() -> {
             PRCompatManager.init();
             ichttt.mods.firstaid.common.compat.parcool.ParCoolCompat.init();
+            ichttt.mods.firstaid.common.compat.hordes.HordesCompat.init();
         });
     }
 }
