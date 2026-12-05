@@ -501,7 +501,7 @@ public class FirstAidConfig {
                     .define("scaleMaxHealth", true);
 
             capMaxHealth = builder
-                    .comment("If true, max health will be capped at 6 hearts and absorption at 2 hearts per limb. If false, the health cap will be much higher (64 hearts normal and 16 absorption)")
+                    .comment("If true, max health will be capped at 10 hearts (20 points) per limb and absorption at 2 hearts per limb. If false, the health cap will be much higher (64 hearts normal and 16 absorption)")
                     .translation("firstaid.config.scalemaxhealth")
                     .define("capMaxHealth", true);
 

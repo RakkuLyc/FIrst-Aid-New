@@ -242,8 +242,8 @@ public class DamageablePart extends AbstractDamageablePart {
 
     @Override
     public void setMaxHealth(int maxHealth) {
-        if (maxHealth > 12 && FirstAidConfig.SERVER.capMaxHealth.get())
-            maxHealth = 12;
+        if (maxHealth > 20 && FirstAidConfig.SERVER.capMaxHealth.get()) // 20 = maximum of /firstaid health in this module
+            maxHealth = 20;
         if (maxHealth > 128) //Apply a max cap even if disabled - This is already OP and I know no use case where the limit might be reached
             maxHealth = 128;
         this.maxHealth = Math.max(2, maxHealth); //set 2 as a minimum

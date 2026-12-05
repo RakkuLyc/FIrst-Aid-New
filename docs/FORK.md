@@ -21,9 +21,11 @@ commands, configuration or network messages, describe the new state here (no his
 
 - **Maximum of the health command**: `/firstaid health <part> <value>` accepts 2 to **20** health points (2 points = 1
   heart; 20 = 10 hearts), the upstream accepts 2 to 12 (`MedicalSettingCommands`, `IntegerArgumentType.integer(2, 20)`).
-  The config entries `maxHealth<Part>` (`FirstAidConfig`, `defineInRange(..., 2, Integer.MAX_VALUE)`) already accepted
-  any value from 2, so editing `firstaid-server.toml` by hand was never limited to 12 (read from the code; not tested in
-  the game). The help text (`firstaid.tip.commands.health.detail`, `en_us.json` and `zh_cn.json`) says `<2-20>`.
+  The config entries `maxHealth<Part>` (`FirstAidConfig`, `defineInRange(..., 2, Integer.MAX_VALUE)`) accept any value
+  from 2, but `DamageablePart.setMaxHealth` clamps what the model applies: with `capMaxHealth` true (the default) to
+  **20** points per part (the upstream: 12), with it false to 128. Absorption stays at 2 hearts (4 points) per part with
+  `capMaxHealth` true (16 hearts with it false); unchanged. The first version of this change (`9b06078`) raised only the
+  command, so the model still clamped to 12 (6 hearts) when `capMaxHealth` was true; fixed on 2026-12-05. The help text (`firstaid.tip.commands.health.detail`, `en_us.json` and `zh_cn.json`) says `<2-20>`.
   Above 24 points (12 hearts) the health screen draws numbers instead of hearts (`HealthRenderUtils.drawAsString`,
   unchanged). The upstream's `README.md` and `description.md` (line 343) still say 2–12: they are not edited (rule 6).
   The other 6 modules keep 12.
@@ -38,6 +40,7 @@ commands, configuration or network messages, describe the new state here (no his
 | 2026-12-04 | Merged `fix/neoforge1.21.1-tickable-muffle` into `main` (`a442f78`): `SuppressionFeedbackController` now wraps tickable sounds in `MuffledTickableSoundInstance`, which forwards `tick()` and `isStopped()`. | Muffled looping sounds were never stopped by the sound engine. Same change as upstream PR 17 (open). |
 | 2026-12-04 | `tools/check_knockdown_mode.py`: classpath joined with `os.pathsep` instead of `";"` (lines 322 and 349). | The script failed on Linux; it is the test of the knockdown mode. |
 | 2026-12-04 | `/firstaid health` maximum 12 → 20 in `neoforge1.21.1`; help text `<2-12>` → `<2-20>` in `en_us.json` and `zh_cn.json`; `tools/check_health_settings.py` now reads each module's own maximum from `MedicalSettingCommands` and checks that it is accepted and that maximum + 1 is refused (it used to hard-code 13 as invalid, which would fail for the new 20). | Rakku wants to set values like 20 on the head through the command. |
+| 2026-12-05 | `DamageablePart.setMaxHealth`: the clamp used when `capMaxHealth` is true goes from 12 to 20 points (`neoforge1.21.1` only); the `capMaxHealth` text in `FirstAidConfig` and `en_us.json` says 10 hearts (20 points) instead of 6 hearts; `tools/check_health_settings.py` now also checks that the command maximum is applied with `capMaxHealth` on. | In the game (modpack instance) the head stayed at 6 hearts after the command limit was raised to 20: the model still clamped to 12. |
 
 ## Testing
 
@@ -72,6 +75,15 @@ commands, configuration or network messages, describe the new state here (no his
   (`check_suppression_parity` included) and the 5 whose output was saved in the baseline are identical to it.
 - **Not tested in the game** (rule 5 waits for Rakku): `/firstaid health head 20` on a world with the jar, the health
   screen with 20 points, and the value surviving a restart.
+
+### Results of the `capMaxHealth` clamp change (2026-12-05)
+- `check_health_settings.py`: the new assertion **failed** on `neoforge1.21.1` before the change (negative control) and
+  passes on the 7 modules after it. The other 7 runnable static checks pass (`absorption`, `adrenaline_limits`,
+  `damage_healing`, `pain_blur`, `suppression_parity`, `tinnitus`, `knockdown_mode`).
+- Build `neoforge1.21.1`: BUILD SUCCESSFUL; `javap` of the jar's `DamageablePart.setMaxHealth` shows `bipush 20` twice
+  and the jar's `en_us.json` says "capped at 10 hearts (20 points) per limb".
+- **Not tested in the game** (rule 5 waits for Rakku): head at 10 hearts with `/firstaid health head 20` and `capMaxHealth`
+  true, and how the health screen draws 10 hearts.
 
 ### Pending
 1. Try `check_forge_medical_modes.py`: it needs the Brigadier jar from a `forge1.20.1` Gradle build (Java 17).
