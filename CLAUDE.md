@@ -16,6 +16,10 @@ change meant for upstream: they are the author's files, and editing them makes e
 3. **GitHub**: version all progress and push it to `origin` (the fork) with `git`/`gh`. Frequent commits, one clear
    action per commit, imperative subject (the upstream's style: `Fix unconscious recovery and collapse handling`). After
    each testable jar, update the fork. A clean history.
+   - **Standing authorization (Rakku, 2026-12-04, "para sempre")**: pushing commits of `main` to `origin` needs no
+     further question, after the tests of the change have run. It covers only `origin`; it does not cover `upstream`,
+     force-push, rewriting published history, or deleting branches (ask for those). Say in the report that the push was
+     done and which commits went.
    - **Never push to, or open a PR or issue on, `upstream` (maoruiQa)** unless Rakku asks explicitly for that one
      action. `gh repo set-default` was set to `RakkuLyc/FIrst-Aid-New` on 2026-12-04 (it defaulted to the upstream); if
      `gh repo set-default --view` ever shows `maoruiQa/...`, stop and fix it before any `gh pr` or `gh issue`.
